@@ -99,6 +99,8 @@ const HERO=out=>{let b='<rect width="480" height="320" fill="#1c2742"/>';[[40,40
  return `<svg viewBox="0 0 480 320" role="img" aria-label="밤의 놀이공원">${b}<rect y="276" width="480" height="44" fill="#2d3b33"/></svg>`};
 
 const KEY='escape-mech-2027';
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLSeM2oeWmBCsVNN7yik48WUH54cvT5g-JSrz1tCj8ItgM7Riiw/viewform?usp=pp_url';
+const sendUrl=(n,t,h,s)=>FORM+[[493287469,'역학'],[1116947878,n],[894041906,t],[600710258,h],[821335978,s]].map(x=>`&entry.${x[0]}=${encodeURIComponent(x[1])}`).join('');
 const $=(h,...k)=>{const m=h.match(/^(\w+)([^ ]*)$/),e=document.createElement(m[1]);if(m[2])e.className=m[2].split('.').filter(Boolean).join(' ');
   k.flat(9).forEach(c=>{if(c==null||c===false||c==='')return;if(typeof c==='object'&&!c.nodeType){for(const a in c){if(a.startsWith('on'))e[a]=c[a];else if(a==='svg')e.insertAdjacentHTML('beforeend',c[a]);else if(a in e&&typeof c[a]==='boolean')e[a]=c[a];else e.setAttribute(a,c[a])}}else e.append(c.nodeType?c:document.createTextNode(c))});return e};
 const fresh=()=>({r:0,ok:{},h:{},time:0});
@@ -158,11 +160,14 @@ function viewPz(j){const i=S.r,z=Z[i],p=z.puzzles[j],id=i+'-'+j,has=p.fig||p.tab
   const back=()=>$('button.btn',{onclick:viewZone},allOk(i)?'구역으로 돌아가기':'다른 문제 고르기');
   const left=has&&$('div.card.fig',p.fig&&{svg:p.fig},p.table&&$('table',$('thead',$('tr',p.table[0].map(c=>$('th',c)))),$('tbody',p.table.slice(1).map(r=>$('tr',r.map(c=>$('td',c)))))),p.pieces&&$('div.tiles',letters().map(l=>$('b',l))));
   show(z.name,[$('button',{onclick:viewZone},'구역으로 돌아가기')],$('div'+(has?'.pz':'.solo'),left,$('div',$('h2',p.t),$('p.q',p.q),p.list&&$('ol.pick',p.list.map(x=>$('li',x))),z.note&&$('p.note',z.note),
-    solver(p,id,s=>{S.ok[id]=s?2:1;save()},back))));playing=true}
+    solver(p,id,s=>{S.ok[id]=s?2:1;if(i===5&&allOk(5)&&!S.et)S.et=S.time;save()},back))));playing=true}
 
-function viewEnd(){if(!allOk(5))return go('#play');const v=Object.keys(S.ok).filter(k=>+k[0]<6),seen=v.filter(k=>S.ok[k]===2).length,h=Object.entries(S.h).filter(([k])=>+k[0]<6).reduce((a,[,x])=>a+x.n,0);
-  show('탈출 성공',[homeB()],$('div.hero',$('div',$('h1','놀이공원을 빠져나왔어요!'),$('p',`걸린 시간 약 ${Math.max(1,Math.round(S.time/60))}분, 힌트 ${h}번, 정답 보고 넘어간 문제 ${seen}개`),$('p','그동안 배운 역학과 에너지로 정문을 열었어요. 수고했어요.'),
-    $('div.row',{style:'margin-top:20px'},$('button.btn.amb',{onclick:()=>{S.r=6;save();go('#play')}},'비밀의 방 들어가기')),$('p.sub','시간이 남으면 어려운 문제 6개에 도전해요. 수업 설문을 아직 안 했다면 패들렛에서 설문부터 해 주세요.')),$('div',{svg:HERO(1)})))}
+const score=()=>({n:Z.filter((_,i)=>allOk(i)).length,t:Math.max(1,Math.round((S.et||S.time)/60)),h:Object.entries(S.h).filter(([k])=>+k[0]<6).reduce((a,[,x])=>a+x.n,0),s:Object.keys(S.ok).filter(k=>+k[0]<6&&S.ok[k]===2).length});
+const sendB=(c,t)=>{const v=score();return $('a.btn'+c,{href:sendUrl(v.n,v.t,v.h,v.s),target:'_blank',rel:'noopener'},t)};
+function viewEnd(){if(!allOk(5))return go('#play');const v=score();
+  show('탈출 성공',[homeB()],$('div.hero',$('div',$('h1','놀이공원을 빠져나왔어요!'),$('p',`걸린 시간 약 ${v.t}분, 힌트 ${v.h}번, 정답 보고 넘어간 문제 ${v.s}개`),$('p','그동안 배운 역학과 에너지로 정문을 열었어요. 수고했어요.'),
+    $('div.row',{style:'margin-top:20px'},sendB('.amb','결과 내기')),$('p.sub','새 창에서 학번과 이름을 쓰고 제출을 눌러요. 선생님만 볼 수 있어요.')),$('div',{svg:HERO(1)})),
+    $('section.card.how',$('h3','결과를 냈다면'),$('p','시간이 남으면 비밀의 방에서 어려운 문제 6개에 도전해요. 수업 설문을 아직 안 했다면 패들렛에서 설문부터 해 주세요.'),$('div.row',{style:'margin-top:14px'},$('button.btn',{onclick:()=>{S.r=6;save();go('#play')}},'비밀의 방 들어가기'))))}
 function viewHome(){const started=Object.keys(S.ok).length>0||Object.values(S.h).some(x=>x.n),done=allOk(5);
   show('역학과 에너지 마지막 수업',null,$('div.hero',$('div',$('h1','밤의 놀이공원에서 탈출하라'),story.map(s=>$('p',s)),
      $('div.row',{style:'margin-top:22px'},$('button.btn.amb.big',{onclick:()=>go(done&&S.r<6?'#end':'#play')},done?'탈출 기록 보기':started?`${Z[S.r].name}부터 이어 하기`:'시작하기'),
@@ -170,7 +175,8 @@ function viewHome(){const started=Object.keys(S.ok).length>0||Object.values(S.h)
    $('div.steps',
     $('section.card.step',$('div.when','1'),$('h2','문제를 풀어요'),$('p','구역마다 문제가 3개나 4개 있어요. 그림을 눌러 하나씩 풀어요.')),
     $('section.card.step',$('div.when','2'),$('h2','글자를 모아요'),$('p','한 구역을 다 풀면 글자를 하나 얻고 다음 구역이 열려요. 구역은 다섯 곳이에요.')),
-    $('section.card.step',$('div.when','3'),$('h2','정문을 열어요'),$('p','글자 다섯 개로 암호를 맞히면 탈출이에요. 먼저 나가면 비밀의 방이 열려요.'))),
+    $('section.card.step',$('div.when','3'),$('h2','정문을 열어요'),$('p','글자 다섯 개로 암호를 맞히면 탈출이에요. 탈출하면 결과 내기를 눌러요.'))),
+   started&&!done&&$('section.card.how',$('h3','시간 안에 다 못 나갔다면'),$('p','푼 데까지만 내도 괜찮아요. 새 창에서 학번과 이름을 쓰고 제출을 눌러요.'),$('div.row',{style:'margin-top:14px'},sendB('.line','여기까지 결과 내기'))),
    $('section.card.how',$('h3','시작하기 전에'),$('ul',$('li','종이와 펜을 꺼내 두면 편해요. 계산기는 없어도 돼요.'),$('li','막히면 힌트를 두 번 볼 수 있고, 그래도 어려우면 정답을 보고 넘어갈 수 있어요.'),$('li','창을 닫아도 같은 노트북에서 다시 열면 하던 곳부터 이어져요.'),$('li','앞 사람 기록이 남아 있으면 처음부터 새로 하기를 눌러요.'))))}
 function route(){({'#play':viewZone,'#end':viewEnd}[location.hash]||viewHome)()}
 addEventListener('hashchange',route);route();
