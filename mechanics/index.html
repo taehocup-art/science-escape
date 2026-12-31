@@ -9,27 +9,30 @@
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f1ebdd;color:#22304a;font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;text-align:center}
 main{padding:24px}
 h1{font-size:clamp(26px,5vw,40px);margin:0 0 12px}
-p{font-size:clamp(17px,2.6vw,22px);margin:0}
+p{font-size:clamp(17px,2.6vw,22px);margin:0;line-height:1.8}
 </style>
 </head>
 <body>
 <main id="lock" hidden>
 <h1></h1>
-<p></p>
 </main>
 <noscript>이 화면은 자바스크립트를 켜야 볼 수 있어요.</noscript>
 <script>
-// 여는 때예요(한국 시간). 시각만 고치면 바뀌어요.
-// 닫는 시각을 비워 두면 그 뒤로 계속 열려 있어요. 열리기 전에는 title과 text가 보여요.
+// 방탈출이 열리는 때예요(한국 시간). 시각만 고치면 바뀌어요.
+// 닫는 시각을 비워 두면 그 뒤로 계속 열려 있어요.
 const TIMES=[
- {open:'2027-01-05 08:40',close:'2027-01-05 09:50',title:'수업 시간에 열려요',text:'1월 5일 1교시 반은 5일에, 나머지 반은 6일에 열려요.'},
- {open:'2027-01-06 08:40',close:'',title:'1월 6일에 열려요',text:'수업 시간에 다시 들어와 주세요.'}
+ {open:'2027-01-05 08:40',close:'2027-01-05 09:50'}, // A반 1교시
+ {open:'2027-01-05 10:40',close:'2027-01-05 11:50'}, // B반 3교시
+ {open:'2027-01-06 12:40',close:''}                  // C반 5교시부터 계속
 ];
+// 닫혀 있을 때 보이는 말이에요. 날짜나 교시가 바뀌면 같이 고쳐요.
+const TITLE='수업 시간에 열려요';
+const LINES=['A반 1월 5일 1교시','B반 1월 5일 3교시','C반 1월 6일 5교시'];
 </script>
 <script>
 (()=>{
 const kst=t=>t?Date.parse(t.replace(' ','T')+':00+09:00'):Infinity,W=TIMES.map(t=>({...t,a:kst(t.open),b:kst(t.close)}));
-const box=document.getElementById('lock'),h1=box.querySelector('h1'),p=box.querySelector('p');
+const box=document.getElementById('lock'),h1=box.querySelector('h1'),mk=t=>{const p=document.createElement('p');p.textContent=t;box.append(p)};h1.textContent=TITLE;LINES.forEach(mk);
 // 이미 풀던 창은 새로 고침을 해도 닫히지 않아요.
 const KEEP='mech-open';let mine=false;try{mine=sessionStorage.getItem(KEEP)==='1'}catch(e){}
 let base=null,tick=0,ask=0,done=false;
@@ -39,7 +42,7 @@ async function sync(){const c=new AbortController(),t=setTimeout(()=>c.abort(),5
  try{const r=await fetch(location.pathname+'?t='+Date.now()+Math.random(),{method:'HEAD',cache:'no-store',signal:c.signal}),d=Date.parse(r.headers.get('date'));if(d){base=d;tick=performance.now()}}catch(e){}
  clearTimeout(t);look()}
 function look(){if(done)return;const n=now();
- if(!mine&&!W.some(w=>n>=w.a&&n<w.b)){const w=W.find(w=>n<w.a)||W[W.length-1];if(h1.textContent!==w.title){h1.textContent=w.title;p.textContent=w.text}box.hidden=false;return}
+ if(!mine&&!W.some(w=>n>=w.a&&n<w.b)){box.hidden=false;return}
  done=true;try{sessionStorage.setItem(KEEP,'1')}catch(e){}clearInterval(ask);clearInterval(sec);
  const b=Uint8Array.from(atob(BODY),(c,i)=>c.charCodeAt(0)^((i*73+41)&255)),h=new TextDecoder().decode(b);
  document.open();document.write(h);document.close()}
