@@ -174,6 +174,7 @@ const DOORFIG={
 const SURVEY='https://forms.gle/sryhbeTSwQKebNux9';
 const KEY='escape2026-v1';
 const WALL='https://padlet.com/icedukr/2026-lt8sjerief3hblvk/wish/R7dXadKBxR9jW6bl';
+const VT='하는 법 영상 보기 (1분, 소리 없음)';
 const wallB=(c,t)=>$('a.btn'+c,{href:WALL,target:'_blank',rel:'noopener'},t);
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLSeM2oeWmBCsVNN7yik48WUH54cvT5g-JSrz1tCj8ItgM7Riiw/viewform?usp=pp_url';
 const sendUrl=(n,t,h,s)=>FORM+[[493287469,'융과탐'],[1116947878,n],[894041906,t],[600710258,h],[821335978,s]].map(x=>`&entry.${x[0]}=${encodeURIComponent(x[1])}`).join('');
@@ -338,7 +339,8 @@ function viewHome(){const n=ROOMS.slice(0,6).filter((_,i)=>S.door[i]).length,sta
   const jump=()=>{const k=ROOMS.findIndex(r=>r.d.a===inp.value.trim());if(k<0){msg.textContent='맞는 문 번호가 아니에요.';return}for(let i=0;i<=k;i++)S.door[i]=S.door[i]||1;S.r=k===5?5:Math.min(k+1,7);save();go(k===5?'#end':'#play')};
   const step=(w,t,li,b,f,am)=>$('section.card.step',$('div.when',w),$('h2',t),$('ol',li.map(x=>$('li',x))),$('button.btn'+(am?'.amb':''),{onclick:f},b));
   const st=n<6?0:1;
-  show('융합과학 탐구 마지막 수업',null,$('div.hero',$('div',$('h1','한밤의 과학관에서 탈출하라'),$('p','2교시부터 4교시까지 이 화면 하나로 해요. 교시에 맞는 단추를 누르면 돼요.'),$('p',$('b','종이와 펜을 꺼내 두면 편해요.'))),$('div',{svg:HERO(0)})),
+  const vid=$('div',{style:'margin-bottom:20px'}),vb=$('button.btn.line',{onclick:()=>{if(vid.firstChild){vid.replaceChildren();vb.textContent=VT}else{vid.append($('video',{src:'guide.mp4',controls:true,autoplay:true,muted:true,playsinline:'',style:'display:block;width:100%;max-width:960px;margin:0 auto;border-radius:14px;aspect-ratio:16/9;background:#22304a'}));vb.textContent='영상 닫기';if(vid.scrollIntoView)vid.scrollIntoView({behavior:'smooth',block:'center'})}}},VT);
+  show('융합과학 탐구 마지막 수업',null,$('div.hero',$('div',$('h1','한밤의 과학관에서 탈출하라'),$('p','2교시부터 4교시까지 이 화면 하나로 해요. 교시에 맞는 단추를 누르면 돼요.'),$('p',$('b','종이와 펜을 꺼내 두면 편해요.')),$('div.row',{style:'margin-top:14px'},vb)),$('div',{svg:HERO(0)})),vid,
    $('div.steps',
     step('2교시','과학관 탈출하기',['방마다 전시물을 눌러 문제를 풀어요.','얻은 열쇠 숫자로 문을 열어요. 방은 모두 6개예요.','탈출하면 결과 내기를 눌러요.'],n===6?'탈출 기록 보기':started?`${S.r+1}번 방부터 이어 하기`:'시작하기',()=>go(n===6&&S.r<6?'#end':'#play'),!st),
     step('3교시','내 방 만들기',['문제, 정답, 힌트를 세 개 이상 써요.','내가 먼저 풀어 봐요.','링크를 방 링크 모음에 댓글로 올려요.'],S.mk&&S.mk.t?'이어서 만들기':'만들기',()=>go('#make'),st),
